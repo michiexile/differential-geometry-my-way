@@ -25,10 +25,20 @@ for i, page in enumerate(doc, 1):
     cx, cy, w, h = cx / s, cy / s, w / s, h / s
     ih, iw = g.shape
     rot = cv2.warpAffine(img, cv2.getRotationMatrix2D((cx, cy), ang, 1.0), (iw, ih), flags=cv2.INTER_CUBIC, borderValue=(255, 255, 255))
-    k = 0.012
-    x0, x1 = max(int(cx - w/2 + w*k), 0), min(int(cx + w/2 - w*k), iw)
-    y0, y1 = max(int(cy - h/2 + h*k), 0), min(int(cy + h/2 - h*k), ih)
-    crop = rot[y0:y1, x0:x1]
+    x0, x1 = max(int(cx - w/2), 0), min(int(cx + w/2), iw)
+    y0, y1 = max(int(cy - h/2), 0), min(int(cy + h/2), ih)
+    gr = cv2.cvtColor(rot, cv2.COLOR_BGR2GRAY)
+    def line(side, i):   # the i-th pixel line in from the given side of the paper rectangle
+        return {'L': gr[y0:y1, x0+i], 'R': gr[y0:y1, x1-1-i], 'T': gr[y0+i, x0:x1], 'B': gr[y1-1-i, x0:x1]}[side]
+    cut = {}
+    for side in 'LRTB':
+        n = 8                          # always drop the thin rim where paper meets the scanner background
+        while n < 40:                  # then drop uniform dark or near-white lines (scanner edge, shadow), but not ink
+            ln = line(side, n)
+            if (ln.mean() < 215 and ln.std() < 12) or ln.mean() > 252: n += 1
+            else: break
+        cut[side] = n
+    crop = rot[y0+cut['T']:y1-cut['B'], x0+cut['L']:x1-cut['R']]
     crop = cv2.resize(crop, (FW, FH), interpolation=cv2.INTER_AREA if crop.shape[1] > FW else cv2.INTER_CUBIC)
     im = Image.fromarray(cv2.cvtColor(crop, cv2.COLOR_BGR2RGB))
     n = f'page-{i:03d}.jpg'
