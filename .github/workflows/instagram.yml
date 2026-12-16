@@ -1,0 +1,58 @@
+name: Post next page to Instagram
+
+on:
+  schedule:
+    - cron: "0 14 * * *"   # daily 14:00 UTC; the script posts only when interval_days has passed
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Post the next page now, ignoring the interval"
+        type: boolean
+        default: false
+      dry_run:
+        description: "Dry run (post nothing)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: instagram-post
+  cancel-in-progress: false
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Post next page
+        env:
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_TOKEN_OUT: ${{ runner.temp }}/new_token
+          IG_REFRESH: ${{ secrets.GH_ADMIN_TOKEN != '' && '1' || '0' }}
+        run: |
+          args=""
+          if [ "${{ inputs.force }}" = "true" ]; then args="$args --force"; fi
+          if [ "${{ inputs.dry_run }}" = "true" ]; then args="$args --dry-run"; fi
+          python3 instagram/post_next_page.py $args
+
+      - name: Store refreshed token (optional)
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GH_ADMIN_TOKEN }}
+        run: |
+          if [ -f "${{ runner.temp }}/new_token" ]; then
+            gh secret set IG_ACCESS_TOKEN --repo "${{ github.repository }}" < "${{ runner.temp }}/new_token"
+          fi
+
+      - name: Commit progress
+        if: always()
+        run: |
+          git config user.name "dgbook-poster"
+          git config user.email "dgbook-poster@users.noreply.github.com"
+          [ -f instagram/state.json ] || exit 0
+          git add instagram/state.json
+          git diff --cached --quiet || (git commit -m "Instagram poster: update progress" && git pull --rebase && git push)

@@ -14,3 +14,7 @@ Read it online: https://michiexile.github.io/differential-geometry-my-way/
 
 Add the new images to `pages/` and `instagram-4x5/`, then raise the `TOTAL`
 constant at the top of the script in `index.html`.
+
+## Instagram posting
+
+See [instagram/SETUP.md](instagram/SETUP.md).
