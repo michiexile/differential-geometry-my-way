@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Differential Geometry My Way</title>
+<style>
+  :root{--paper:#f2e9d8;--ink:#2a2622;--accent:#3b3fa8;--muted:#7a7266}
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%;background:var(--paper);color:var(--ink)}
+  body{font:16px/1.4 "Bradley Hand","Segoe Print","Comic Neue","Marker Felt",ui-rounded,system-ui,sans-serif;
+       background-image:radial-gradient(#0000000d 1px,transparent 1px);background-size:18px 18px}
+  .title{text-align:center;padding:1.1rem 1rem .3rem}
+  .title h1{margin:0;font-size:clamp(1.3rem,3.5vw,2rem);letter-spacing:.02em;display:inline-block;
+            border-bottom:5px solid var(--accent);padding:0 .3rem .1rem;transform:rotate(-.8deg)}
+  .title p{margin:.5rem 0 0;color:var(--muted);font-size:.9rem}
+  #stage{display:flex;justify-content:center;align-items:flex-start;padding:1rem 1rem 6.5rem;position:relative;touch-action:pan-y pinch-zoom}
+  #sheet{position:relative;max-width:min(100%,calc((100vh - 15rem)*.707 + 0px));min-width:min(100%,320px);width:100%;
+         transform:rotate(.4deg);transition:transform .25s}
+  #sheet.flip{transform:rotate(-.6deg) translateX(8px);opacity:.6}
+  #pg{display:block;width:100%;height:auto;background:#fff;border:1px solid #0002;
+      box-shadow:5px 6px 0 #0001,0 14px 30px #0003;cursor:zoom-in}
+  body.zoom #sheet{max-width:none;width:min(2200px,220vw);transform:none}
+  body.zoom #pg{cursor:zoom-out}
+  body.zoom #stage{justify-content:flex-start;overflow:auto}
+  .arrow{position:fixed;top:50%;transform:translateY(-50%);width:3.2rem;height:3.2rem;border-radius:50%;
+         border:3px solid var(--ink);background:var(--paper);font-size:1.6rem;line-height:1;cursor:pointer;color:var(--ink);z-index:5}
+  .arrow:hover:not(:disabled){background:var(--accent);color:#fff;border-color:var(--accent)}
+  .arrow:disabled{opacity:.25;cursor:default}
+  #prev{left:.8rem}#next{right:.8rem}
+  body.zoom .arrow{display:none}
+  #bar{position:fixed;left:50%;bottom:1rem;transform:translateX(-50%);z-index:6;background:var(--ink);color:var(--paper);
+       border-radius:999px;padding:.45rem .9rem;display:flex;align-items:center;gap:.7rem;box-shadow:0 6px 18px #0004;max-width:calc(100% - 1rem)}
+  #bar input[type=range]{width:min(34vw,260px);accent-color:#9aa0ff}
+  #bar button{background:none;border:0;color:inherit;font:inherit;cursor:pointer;padding:.1rem .3rem}
+  #bar button:hover{color:#9aa0ff}
+  #lbl{min-width:5.5rem;text-align:center;font-variant-numeric:tabular-nums}
+  #grid{display:none;position:fixed;inset:0;background:var(--paper);z-index:10;overflow:auto;padding:1rem}
+  #grid.open{display:block}
+  #grid h2{text-align:center;margin:.2rem 0 1rem}
+  #tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:.8rem;max-width:1200px;margin:0 auto}
+  #tiles a{display:block;text-decoration:none;color:var(--muted);text-align:center;font-size:.8rem}
+  #tiles img{width:100%;aspect-ratio:.707;object-fit:cover;background:#fff;border:1px solid #0003;box-shadow:2px 3px 0 #0001}
+  #tiles a:hover img,#tiles a.cur img{outline:3px solid var(--accent)}
+  @media (max-width:700px){.arrow{width:2.4rem;height:2.4rem;font-size:1.2rem;opacity:.7}#prev{left:.2rem}#next{right:.2rem}}
+</style>
+</head>
+<body>
+<div class="title"><h1><a href="./" style="color:inherit;text-decoration:none">Differential Geometry My Way</a></h1><p>by Mikael Vejdemo-Johansson · a hand-drawn tour, one page at a time · <a href="./" style="color:var(--accent)">about this book</a> · <a rel="license" href="https://creativecommons.org/licenses/by-nc-nd/4.0/" style="color:var(--accent)">CC BY-NC-ND 4.0</a></p></div>
+<div id="stage"><div id="sheet"><img id="pg" alt=""></div></div>
+<button class="arrow" id="prev" aria-label="Previous page">‹</button>
+<button class="arrow" id="next" aria-label="Next page">›</button>
+<div id="bar">
+  <button id="bgrid" title="All pages (G)">▦</button>
+  <input id="rng" type="range" min="1" value="1" aria-label="Page">
+  <span id="lbl"></span>
+  <button id="bz" title="Zoom (Z)">⤢</button>
+</div>
+<div id="grid"><h2>All pages <button id="gx" style="font:inherit;cursor:pointer">close ✕</button></h2><div id="tiles"></div></div>
+<script>
+const TOTAL = 104;           // update when chapters are added
+const $ = id => document.getElementById(id);
+const pad = n => String(n).padStart(3,'0');
+const src = n => `pages/page-${pad(n)}.jpg`;
+let cur = 1;
+function go(n, setHash=true){
+  n = Math.max(1, Math.min(TOTAL, n|0)); cur = n;
+  const sh=$('sheet'); sh.classList.add('flip');
+  const img=$('pg'); const nx=new Image(); nx.onload=nx.onerror=()=>{img.src=nx.src; sh.classList.remove('flip');}; nx.src=src(n);
+  img.alt=`Page ${n}`;
+  $('rng').value=n; $('lbl').textContent=`${n} / ${TOTAL}`;
+  $('prev').disabled = n===1; $('next').disabled = n===TOTAL;
+  document.title=`Page ${n} · Differential Geometry My Way`;
+  if(setHash) history.replaceState(null,'','#'+n);
+  [n+1,n-1,n+2].forEach(m=>{if(m>=1&&m<=TOTAL)new Image().src=src(m)});
+  window.scrollTo(0,0);
+}
+$('rng').max=TOTAL;
+$('prev').onclick=()=>go(cur-1); $('next').onclick=()=>go(cur+1);
+$('rng').oninput=e=>go(+e.target.value);
+const zoom=()=>document.body.classList.toggle('zoom');
+$('pg').onclick=zoom; $('bz').onclick=zoom;
+function grid(open){
+  const g=$('grid');
+  if(open&&!$('tiles').children.length){
+    for(let i=1;i<=TOTAL;i++){const a=document.createElement('a');a.href='#'+i;a.dataset.n=i;
+      a.innerHTML=`<img loading="lazy" src="${src(i)}" alt=""><span>${i}</span>`;
+      a.onclick=e=>{e.preventDefault();go(i);grid(false)};$('tiles').appendChild(a)}
+  }
+  [...$('tiles').children].forEach(a=>a.classList.toggle('cur',+a.dataset.n===cur));
+  g.classList.toggle('open',open);
+}
+$('bgrid').onclick=()=>grid(true); $('gx').onclick=()=>grid(false);
+addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT'&&e.target.type!=='range')return;
+  const k=e.key;
+  if(k==='ArrowRight'||k==='PageDown'||k===' '){e.preventDefault();go(cur+1)}
+  else if(k==='ArrowLeft'||k==='PageUp'){e.preventDefault();go(cur-1)}
+  else if(k==='Home')go(1); else if(k==='End')go(TOTAL);
+  else if(k==='g'||k==='G')grid(!$('grid').classList.contains('open'));
+  else if(k==='z'||k==='Z')zoom();
+  else if(k==='Escape'){document.body.classList.remove('zoom');grid(false)}
+});
+let tx=null,ty=null;
+$('stage').addEventListener('touchstart',e=>{if(e.touches.length===1){tx=e.touches[0].clientX;ty=e.touches[0].clientY}else tx=null},{passive:true});
+$('stage').addEventListener('touchend',e=>{
+  if(tx===null||document.body.classList.contains('zoom'))return;
+  const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;
+  if(Math.abs(dx)>50&&Math.abs(dx)>1.5*Math.abs(dy))go(cur+(dx<0?1:-1)); tx=null},{passive:true});
+addEventListener('hashchange',()=>go(parseInt(location.hash.slice(1))||1,false));
+go(parseInt(location.hash.slice(1))||1,false);
+</script>
+</body>
+</html>
