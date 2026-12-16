@@ -1,0 +1,11 @@
+{
+  "interval_days": 3,
+  "slack_hours": 6,
+  "start_page": 1,
+  "total_pages": 104,
+  "images_dir": "../instagram-4x5",
+  "api_version": "v23.0",
+  "image_url_template": "https://michiexile.github.io/differential-geometry-my-way/instagram-4x5/page-{n:03d}.jpg",
+  "caption_template": "Page {n} of {total}: differential geometry, hand-drawn.\n\nRead the whole book so far: https://michiexile.github.io/differential-geometry-my-way/#{n}\n\n#differentialgeometry #mathematics #math #comicbook #handdrawn #mathart #geometry",
+  "token_refresh_days": 30
+}
