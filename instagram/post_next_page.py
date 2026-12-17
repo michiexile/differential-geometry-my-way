@@ -65,6 +65,9 @@ def load_env():
     for k in ("IG_ACCESS_TOKEN", "IG_USER_ID"):
         if os.environ.get(k):
             env[k] = os.environ[k]
+    for k in ("IG_ACCESS_TOKEN", "IG_USER_ID"):
+        if k in env:
+            env[k] = env[k].strip().strip('"').strip("'")
     return env
 
 
@@ -227,6 +230,8 @@ def main():
         return
 
     token = maybe_refresh_token(cfg, env, state, False)
+    log(f"Using host {cfg.get('graph_host', 'graph.instagram.com')}, token starts {token[:4]!r}, "
+        f"length {len(token)}, user id length {len(env['IG_USER_ID'])}")
     try:
         media_id = publish(cfg, env, token, nxt)
     except RuntimeError as e:
