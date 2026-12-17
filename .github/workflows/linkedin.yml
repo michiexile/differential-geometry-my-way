@@ -1,0 +1,52 @@
+name: Post next page to LinkedIn
+
+on:
+  schedule:
+    - cron: "30 14 * * *"   # daily; the script posts only when interval_days has passed
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Post the next page now, ignoring the interval"
+        type: boolean
+        default: false
+      dry_run:
+        description: "Dry run (post nothing)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: linkedin-post
+  cancel-in-progress: false
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    env:
+      LINKEDIN_ACCESS_TOKEN: ${{ secrets.LINKEDIN_ACCESS_TOKEN }}
+      LINKEDIN_PERSON_ID: ${{ secrets.LINKEDIN_PERSON_ID }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Skip notice
+        if: ${{ env.LINKEDIN_ACCESS_TOKEN == '' && inputs.dry_run != true }}
+        run: echo "::notice::LINKEDIN_ACCESS_TOKEN secret is not set; skipping. See linkedin/SETUP.md."
+
+      - name: Post next page
+        if: ${{ env.LINKEDIN_ACCESS_TOKEN != '' || inputs.dry_run == true }}
+        run: |
+          args=""
+          if [ "${{ inputs.force }}" = "true" ]; then args="$args --force"; fi
+          if [ "${{ inputs.dry_run }}" = "true" ]; then args="$args --dry-run"; fi
+          python3 linkedin/post_next_page.py $args
+
+      - name: Commit progress
+        if: always()
+        run: |
+          [ -f linkedin/state.json ] || exit 0
+          git config user.name "dgbook-poster"
+          git config user.email "dgbook-poster@users.noreply.github.com"
+          git add linkedin/state.json
+          git diff --cached --quiet || (git commit -m "LinkedIn poster: update progress" && git pull --rebase && git push)

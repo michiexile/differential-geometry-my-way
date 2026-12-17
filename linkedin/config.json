@@ -1,0 +1,10 @@
+{
+  "interval_days": 7,
+  "slack_hours": 6,
+  "start_page": 1,
+  "total_pages": 104,
+  "images_dir": "pages",
+  "linkedin_version": "202611",
+  "alt_text_template": "Page {n} of {total} of a hand-drawn, comic-style book on differential geometry",
+  "caption_template": "Page {n} of {total} from my hand-drawn differential geometry book, written in comic-book style.\n\nRead the whole book so far: https://michiexile.github.io/differential-geometry-my-way/\n\n#differentialgeometry #mathematics #math #mathematicseducation #handdrawn"
+}

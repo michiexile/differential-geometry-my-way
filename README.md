@@ -25,3 +25,7 @@ in `index.html`.
 ## Instagram posting
 
 See [instagram/SETUP.md](instagram/SETUP.md).
+
+## LinkedIn posting
+
+See [linkedin/SETUP.md](linkedin/SETUP.md).
