@@ -121,6 +121,8 @@ def caption_for(cfg, n):
 
 def maybe_refresh_token(cfg, env, state, dry):
     """Long-lived tokens last 60 days and can be refreshed after 24h. Refresh every ~30 days."""
+    if cfg.get("graph_host", "graph.instagram.com") != "graph.instagram.com":
+        return env["IG_ACCESS_TOKEN"]  # Facebook-issued tokens are not refreshed this way
     if os.environ.get("CI") and os.environ.get("IG_REFRESH") != "1":
         return env["IG_ACCESS_TOKEN"]  # in CI, only refresh when the workflow can store the new token
     last = state.get("token_refreshed_at")
@@ -144,7 +146,7 @@ def maybe_refresh_token(cfg, env, state, dry):
 
 
 def publish(cfg, env, token, n):
-    base = f"https://graph.instagram.com/{cfg.get('api_version', 'v23.0')}"
+    base = f"https://{cfg.get('graph_host', 'graph.instagram.com')}/{cfg.get('api_version', 'v23.0')}"
     uid = env["IG_USER_ID"]
     created = api("POST", f"{base}/{uid}/media", {
         "image_url": page_url(cfg, n),
