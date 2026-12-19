@@ -29,3 +29,7 @@ See [instagram/SETUP.md](instagram/SETUP.md).
 ## LinkedIn posting
 
 See [linkedin/SETUP.md](linkedin/SETUP.md).
+
+## Bluesky posting
+
+See [bluesky/SETUP.md](bluesky/SETUP.md).

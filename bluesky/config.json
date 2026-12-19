@@ -1,0 +1,10 @@
+{
+  "interval_days": 3,
+  "slack_hours": 6,
+  "start_page": 1,
+  "total_pages": 104,
+  "images_dir": "pages",
+  "pds_host": "https://bsky.social",
+  "alt_text_template": "Page {n} of {total} of a hand-drawn, comic-style book on differential geometry",
+  "text_template": "Page {n} of {total}: differential geometry, hand-drawn.\n\nRead the whole book: https://michiexile.github.io/differential-geometry-my-way/"
+}
